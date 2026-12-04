@@ -64,6 +64,7 @@ type Containerd struct {
 	KubernetesVersion semver.Version
 	Init              sysinit.Manager
 	InsecureRegistry  []string
+	GPUs              string
 }
 
 // Name is a human readable name for containerd
@@ -251,6 +252,15 @@ func (r *Containerd) Enable(disOthers bool, cgroupDriver string, inUserNamespace
 	}
 	if err := enableIPForwarding(r.Runner); err != nil {
 		return err
+	}
+	// Each device plugin hands containerd only the GPUs it allocated: NVIDIA's
+	// through CDI, on by default since containerd 2.0, AMD's as device nodes.
+	// containerd's configuration needs no change.
+	switch r.GPUs {
+	case "all", "nvidia", "nvidia.com":
+		assets.Addons["nvidia-device-plugin"].EnableByDefault()
+	case "amd":
+		assets.Addons["amd-gpu-device-plugin"].EnableByDefault()
 	}
 
 	// Otherwise, containerd will fail API requests with 'Unimplemented'

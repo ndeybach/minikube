@@ -29,7 +29,7 @@ Support is provided by the [AMD GPU device plugin for Kubernetes](https://github
   
 - Start minikube:
   ```shell
-  minikube start --driver docker --container-runtime docker --gpus amd
+  minikube start --driver docker --gpus amd
   ```
 
 ## Verifying the GPU is available

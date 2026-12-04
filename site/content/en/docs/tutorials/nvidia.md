@@ -50,12 +50,18 @@ date: 2018-01-02
 - Start minikube with one of:
   - The NVIDIA Container Toolkit
     ```shell
-    minikube start --driver docker --container-runtime docker --gpus all
+    minikube start --driver docker --gpus all
     ```
   - NVIDIA CDI resources
     ```shell
-    minikube start --driver docker --container-runtime docker --gpus nvidia.com
+    minikube start --driver docker --gpus nvidia.com
     ```
+
+  Both work with the containerd (default) and docker container runtimes. With containerd, the
+  `nvidia-device-plugin` addon writes a CDI specification for the GPUs, and containerd gives a GPU
+  only to the containers the device plugin allocated it to: request it with `nvidia.com/gpu` in
+  the container's `resources.limits`. With the docker runtime, NVIDIA's runtime is the node's
+  default, and every container that sets `NVIDIA_VISIBLE_DEVICES` gets the GPUs.
 
 {{% /tab %}}
 {{% tab none %}}

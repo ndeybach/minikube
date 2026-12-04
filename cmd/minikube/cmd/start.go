@@ -1477,10 +1477,14 @@ func validateGPUs(value, drvName, crName string) error {
 	if value != "nvidia" && value != "all" && value != "amd" && value != "nvidia.com" {
 		return errors.New(`The gpus flag must be passed a value of "nvidia", "nvidia.com", "amd" or "all"`)
 	}
-	if drvName == constants.Docker && crName == constants.Docker {
+	if drvName != constants.Docker {
+		return errors.New("The gpus flag can only be used with the docker driver")
+	}
+	switch crName {
+	case constants.Docker, constants.Containerd:
 		return nil
 	}
-	return errors.New("The gpus flag can only be used with the docker driver and docker container-runtime")
+	return errors.New("The gpus flag can only be used with the docker or containerd container-runtime")
 }
 
 func validateGPUsArch() error {
