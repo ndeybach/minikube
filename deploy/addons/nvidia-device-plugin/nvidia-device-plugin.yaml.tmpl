@@ -43,14 +43,44 @@ spec:
         env:
           - name: FAIL_ON_INIT_ERROR
             value: "false"
+{{- if eq .ContainerRuntime "containerd" }}
+          # The plugin writes a CDI specification for the GPUs it finds, and
+          # containerd injects into a container only those allocated to it.
+          - name: DEVICE_LIST_STRATEGY
+            value: cdi-cri
+          - name: NVIDIA_DRIVER_ROOT
+            value: /
+        # Without the NVIDIA runtime as containerd's default, the plugin
+        # reaches the GPUs and the driver itself.
+        securityContext:
+          privileged: true
+{{- else }}
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
+{{- end }}
         volumeMounts:
         - name: device-plugin
           mountPath: /var/lib/kubelet/device-plugins
+{{- if eq .ContainerRuntime "containerd" }}
+        - name: driver-root
+          mountPath: /driver-root
+          readOnly: true
+        - name: cdi-root
+          mountPath: /var/run/cdi
+{{- end }}
       volumes:
       - name: device-plugin
         hostPath:
           path: /var/lib/kubelet/device-plugins
+{{- if eq .ContainerRuntime "containerd" }}
+      - name: driver-root
+        hostPath:
+          path: /
+          type: Directory
+      - name: cdi-root
+        hostPath:
+          path: /var/run/cdi
+          type: DirectoryOrCreate
+{{- end }}
